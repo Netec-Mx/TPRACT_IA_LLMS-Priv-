@@ -10,7 +10,7 @@ La terminal de los participantes es PowerShell.
 
 | Pieza | Para qué sirve |
 |---|---|
-| Lo preparado en el capítulo 1 | Visual Studio Code, Python, Qdrant y la clave de OpenAI |
+| Lo preparado en el capítulo 1 | Visual Studio Code, Python 3.11.9, Qdrant y la clave de OpenAI |
 | Elasticsearch 8 en Windows | Busca por palabras exactas (BM25), en español |
 | Clave de Cohere | Vuelve a ordenar los fragmentos según la pregunta |
 | Librerías nuevas de Python | Elasticsearch, Cohere y la evaluación RAGAS |
@@ -21,11 +21,20 @@ La carpeta de trabajo se llama `Capitulo02`. El nombre lleva el cero: `Capitulo0
 
 ## 1. Librerías nuevas
 
-En una ventana de PowerShell distinta de la de Qdrant:
+> **Importante: usa una conexión por cable.** En este paso se descargan RAGAS, Cohere, Elasticsearch y las librerías que necesitan, más de 100 MB. En el paso 2 se descarga Elasticsearch, unos 500 MB. Por wifi (inalámbrica) la descarga puede tardar mucho o cortarse. Conecta el equipo a la red con cable de red (Ethernet) antes de empezar. Si solo hay wifi, acércate al módem y no cierres la ventana de PowerShell mientras descarga.
+
+En una ventana de PowerShell distinta de la de Qdrant, ejecuta este comando. Instala las librerías con las versiones probadas con Python 3.11.9. La opción `--disable-pip-version-check` evita los avisos de actualización de pip; no cambia lo que se instala.
 
 ```powershell
-python -m pip install elasticsearch cohere ragas datasets
+python -m pip install elasticsearch==8.19.3 cohere==7.4.0 ragas==0.4.4 datasets==5.2.0 --disable-pip-version-check
 ```
+
+`elasticsearch` va fijo en la serie 8 a propósito. Sin versión, pip instala hoy la serie 9, y esa versión no se puede conectar a Elasticsearch 8.19, que es el que se instala en el paso 2.
+
+> **Aviso sobre lo que verás en pantalla:**
+>
+> - Al final aparece una línea larga que empieza con `Successfully installed`. Además de las librerías de la lista, menciona otros paquetes que ellas necesitan, cada uno con su propio número de versión. Es normal. Lo importante es que en esa lista aparezcan las librerías del comando con las versiones indicadas.
+> - **No actualices pip ni las librerías.** Si en algún momento ves un mensaje que sugiere una versión más reciente, ignóralo. El taller se probó con las versiones que instalan estos comandos; usa esas.
 
 | Librería | Uso en el taller |
 |---|---|
@@ -33,7 +42,7 @@ python -m pip install elasticsearch cohere ragas datasets
 | `cohere` | Reordena los fragmentos con la pregunta |
 | `ragas` y `datasets` | Calculan fidelidad, relevancia y precisión del contexto |
 
-Python, LangChain, Qdrant y OpenAI quedan como los instaló el capítulo 1. Si este servidor no tiene el capítulo 1, prepara primero [Prerequisitos.md](../Capitulo01/Prerequisitos.md) y deja Qdrant encendido.
+Python 3.11.9, LangChain, Qdrant y OpenAI quedan como los instaló el capítulo 1. Si este servidor no tiene el capítulo 1, prepara primero [Prerrequisitos.md](../Capitulo01/Prerrequisitos.md) y deja Qdrant encendido.
 
 ## 2. Elasticsearch en Windows Server
 
@@ -117,7 +126,7 @@ New-Item -ItemType Directory -Force -Path "C:\TallerRAG\Capitulo02"
 
 ### 3.2 Copiar los archivos del material
 
-Los archivos salen de la carpeta `Capitulo02` del material del curso: la misma carpeta donde está este `Prerequisitos.md`.
+Los archivos salen de la carpeta `Capitulo02` del material del curso: la misma carpeta donde está este `Prerrequisitos.md`.
 
 #### Qué haces
 
@@ -130,7 +139,7 @@ Si el material ya está en `C:\TallerRAG\Capitulo02`, no lo copies sobre sí mis
 ```text
 C:\TallerRAG\Capitulo02
 ├── README.md
-├── Prerequisitos.md
+├── Prerrequisitos.md
 ├── herramientas.py
 ├── revisar_entorno.py
 ├── crear_documentos.py
@@ -167,7 +176,7 @@ Once líneas `OK` y ninguna línea `FALTA`.
 $base = "C:\TallerRAG\Capitulo02"
 $archivos = @(
   "README.md",
-  "Prerequisitos.md",
+  "Prerrequisitos.md",
   "herramientas.py",
   "revisar_entorno.py",
   "crear_documentos.py",
@@ -231,37 +240,49 @@ Para poner las claves reales:
 3. Abre `.env` y sustituye las dos claves de ejemplo.
 4. Guarda con `Ctrl+S`.
 
-## 5. Prueba antes de la sesión
+## 5. Checklist final
 
-Qdrant y Elasticsearch deben estar encendidos.
+Usa esta lista para confirmar que el equipo quedó bien preparado. Sigue los puntos en orden y marca cada casilla cuando hayas hecho lo que indica y veas el resultado esperado. Si un resultado no coincide, vuelve al paso señalado entre paréntesis. Las casillas se marcan con un clic en la página del taller; las marcas se guardan solo en tu navegador y siguen ahí si vuelves a abrir la página.
 
-1. La carpeta abierta en Visual Studio Code es `C:\TallerRAG\Capitulo02`.
-2. **Terminal** > **Nueva terminal**, en PowerShell.
-3. Si la ruta no termina en `Capitulo02`, ejecuta:
+### Python y librerías
 
-```powershell
-Set-Location C:\TallerRAG\Capitulo02
-```
+Abre una ventana de PowerShell distinta de las de Qdrant y Elasticsearch, y ejecuta cada comando por separado.
 
-4. Ejecuta:
+- [ ] Ejecuta `python --version`. Debe mostrar exactamente `Python 3.11.9` ([capítulo 1](../Capitulo01/Prerrequisitos.md), paso 2).
+- [ ] Ejecuta este comando. Debe mostrar `elasticsearch 8.19.3`, `cohere 7.4.0`, `ragas 0.4.4` y `datasets 5.2.0` (paso 1). Si `elasticsearch` muestra una versión 9, vuelve a ejecutar el comando del paso 1:
 
-```powershell
-python .\revisar_entorno.py
-```
+  ```powershell
+  python -c "from importlib.metadata import version as v; [print(p, v(p)) for p in ['elasticsearch','cohere','ragas','datasets']]"
+  ```
 
-Resultado esperado:
+### Qdrant y Elasticsearch
 
-```text
-Embeddings listos. Cada lista tiene 1536 números.
-Modelo de respuestas listo. Dijo: LISTO
-Qdrant listo en localhost:6333.
-Colección del primer taller lista. Fragmentos: ...
-Búsqueda por palabras lista. Elasticsearch 8.19.23, estado green o yellow.
-Reordenamiento listo con Cohere.
-Todo listo. Puedes continuar.
-```
+- [ ] La ventana de Qdrant del capítulo 1 sigue abierta. Ejecuta `(Invoke-RestMethod http://localhost:6333).version`. Debe mostrar `1.16.2` ([capítulo 1](../Capitulo01/Prerrequisitos.md), paso 4).
+- [ ] La ventana de `elasticsearch.bat` sigue abierta. En el navegador del servidor, `http://localhost:9200` muestra un texto con `"number" : "8.19.23"` y `"tagline" : "You Know, for Search"`, sin pedir usuario ni contraseña (pasos 2.2 y 2.3).
 
-La versión de Elasticsearch puede variar dentro de la serie 8. El estado puede decir `green` o `yellow`. La frase **Todo listo** debe aparecer.
+### Carpeta del taller y claves
+
+- [ ] Ejecuta otra vez el comando del paso 3.3. Debe mostrar once líneas `OK` y ninguna `FALTA` (paso 3).
+- [ ] Ejecuta `Test-Path C:\TallerRAG\Capitulo02\.env`. Debe mostrar `True`. Al abrir el archivo en Visual Studio Code, `OPENAI_API_KEY` y `COHERE_API_KEY` tienen las claves reales, no las de ejemplo (paso 4).
+
+### Prueba en Visual Studio Code
+
+- [ ] Abre Visual Studio Code, selecciona **Archivo > Abrir carpeta** y elige `C:\TallerRAG\Capitulo02`. Abre **Terminal > Nueva terminal**. La terminal debe ser PowerShell y la ruta debe terminar en `Capitulo02`. Si la ruta no termina así, ejecuta `Set-Location C:\TallerRAG\Capitulo02`.
+- [ ] En esa terminal, ejecuta `python .\revisar_entorno.py`. Debe terminar con `Todo listo. Puedes continuar.` (pasos 1 a 4). La salida completa es esta:
+
+  ```text
+  Embeddings listos. Cada lista tiene 1536 números.
+  Modelo de respuestas listo. Dijo: LISTO
+  Qdrant listo en localhost:6333.
+  Colección del primer taller lista. Fragmentos: ...
+  Búsqueda por palabras lista. Elasticsearch 8.19.23, estado green o yellow.
+  Reordenamiento listo con Cohere.
+  Todo listo. Puedes continuar.
+  ```
+
+  El número de fragmentos depende del capítulo 1. El estado de Elasticsearch puede decir `green` o `yellow`. La frase **Todo listo** debe aparecer.
+
+Cuando todas las casillas estén marcadas, el equipo está listo para el taller. Deja Qdrant y Elasticsearch encendidos.
 
 ## 6. Durante la sesión
 

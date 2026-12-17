@@ -13,12 +13,12 @@ Prepara el equipo antes de la sesión y deja Qdrant encendido.
 | Windows Server | Equipo donde trabajan los participantes |
 | Visual Studio Code | Ahí abren la carpeta del taller y la terminal |
 | Extensión Python de Visual Studio Code | Para leer los programas con color |
-| Python 3.11 o 3.12 | Ejecuta los programas del taller |
+| Python 3.11.9 | Ejecuta los programas del taller |
 | Librerías de Python | Conectan las fichas, OpenAI y Qdrant |
 | Microsoft Visual C++ Redistributable | Qdrant lo necesita en Windows Server |
 | Qdrant 1.16.2 o superior | Guarda los embeddings y permite buscarlos |
 | Clave de OpenAI con saldo | Crea los embeddings y redacta las respuestas |
-| Internet | Llega a la API de OpenAI |
+| Internet, por cable (Ethernet) | Descarga las librerías y llega a la API de OpenAI |
 | Carpeta `C:\TallerRAG\Capitulo01` | Carpeta de trabajo del taller, con sus programas y fichas |
 | Archivo `.env` dentro de esa carpeta | Guarda la clave y los nombres de los modelos |
 
@@ -35,8 +35,11 @@ La carpeta de trabajo se llama `Capitulo01`. El nombre lleva el cero: `Capitulo0
 
 ## 2. Python
 
-1. Instala Python 3.11 o 3.12 para todos los usuarios.
-2. En el instalador, marca **Add python.exe to PATH**.
+1. Descarga el instalador de Python 3.11.9 de 64 bits:
+
+   [https://www.python.org/ftp/python/3.11.9/python-3.11.9-amd64.exe](https://www.python.org/ftp/python/3.11.9/python-3.11.9-amd64.exe)
+
+2. Ejecútalo y marca **Add python.exe to PATH**. Elige **Customize installation** y, en la segunda pantalla, marca **Install Python 3.11 for all users**.
 3. Cierra y vuelve a abrir PowerShell.
 4. Comprueba:
 
@@ -44,7 +47,7 @@ La carpeta de trabajo se llama `Capitulo01`. El nombre lleva el cero: `Capitulo0
 python --version
 ```
 
-Debes ver `Python 3.11` o `Python 3.12`.
+Debes ver exactamente `Python 3.11.9`. Si aparece otra versión (por ejemplo `Python 3.12.4` o `Python 3.11.4`), desinstálala desde **Configuración > Aplicaciones** y vuelve a instalar la 3.11.9. El taller se probó con Python 3.11.9.
 
 Para que la terminal muestre bien las tildes:
 
@@ -56,12 +59,21 @@ Cierra PowerShell y ábrelo de nuevo después de `setx`.
 
 ## 3. Librerías
 
-Abre PowerShell y ejecuta:
+> **Importante: usa una conexión por cable.** En este paso se descargan LangChain, OpenAI, Qdrant y las librerías que necesitan, varias decenas de MB. Por wifi (inalámbrica) la descarga puede tardar mucho o cortarse. Conecta el equipo a la red con cable de red (Ethernet) antes de empezar. Si solo hay wifi, acércate al módem y no cierres la ventana de PowerShell mientras descarga.
+
+Abre PowerShell y ejecuta los dos comandos, uno después del otro. El primero deja pip en la versión 24.0, la que se probó con el taller; Python 3.11.9 ya la trae, así que lo normal es que diga `Requirement already satisfied`. El segundo instala las librerías con las versiones probadas. La opción `--disable-pip-version-check` evita que pip revise si hay versiones más nuevas, para que no aparezcan avisos de actualización; no cambia lo que se instala.
 
 ```powershell
-python -m pip install --upgrade pip
-python -m pip install langchain langchain-openai langchain-qdrant langchain-text-splitters qdrant-client openai python-dotenv
+python -m pip install "pip==24.0" --disable-pip-version-check
+python -m pip install langchain==1.7.0 langchain-openai==1.8.10 langchain-qdrant==1.2.0 langchain-text-splitters==1.2.0 qdrant-client==1.15.1 openai==3.72.0 python-dotenv==1.2.4 --disable-pip-version-check
 ```
+
+La descarga puede tardar varios minutos.
+
+> **Aviso sobre lo que verás en pantalla:**
+>
+> - Al final aparece una línea larga que empieza con `Successfully installed`. Además de las librerías de la lista, menciona otros paquetes que ellas necesitan, cada uno con su propio número de versión. Es normal. Lo importante es que en esa lista aparezcan las librerías del comando con las versiones indicadas.
+> - **No actualices pip ni las librerías.** Si en algún momento ves un mensaje que sugiere una versión más reciente, ignóralo. El taller se probó con las versiones que instalan estos comandos; usa esas.
 
 Estas librerías cubren el taller:
 
@@ -158,7 +170,7 @@ New-Item -ItemType Directory -Force -Path "C:\TallerRAG\Capitulo01\datos\product
 
 ### 5.2 Copiar los archivos del material
 
-Los archivos salen de la carpeta `Capitulo01` del material del curso: la misma carpeta donde está este `Prerequisitos.md`.
+Los archivos salen de la carpeta `Capitulo01` del material del curso: la misma carpeta donde está este `Prerrequisitos.md`.
 
 #### Qué haces
 
@@ -175,7 +187,7 @@ PowerShell termina sin mensajes de error. La carpeta de trabajo queda así:
 ```text
 C:\TallerRAG\Capitulo01
 ├── README.md
-├── Prerequisitos.md
+├── Prerrequisitos.md
 ├── revisar_entorno.py
 ├── dividir_documentos.py
 ├── guardar_busqueda.py
@@ -219,7 +231,7 @@ Catorce líneas `OK` y ninguna línea `FALTA`. Si aparece `FALTA`, repite el pas
 $base = "C:\TallerRAG\Capitulo01"
 $archivos = @(
   "README.md",
-  "Prerequisitos.md",
+  "Prerrequisitos.md",
   "revisar_entorno.py",
   "dividir_documentos.py",
   "guardar_busqueda.py",
@@ -282,37 +294,52 @@ Para poner la clave real:
 3. Abre `.env` y sustituye `sk-coloca-aqui-la-clave-real`.
 4. Guarda con `Ctrl+S`.
 
-## 7. Prueba antes de la sesión
+## 7. Checklist final
 
-1. En Visual Studio Code, la carpeta abierta debe ser `C:\TallerRAG\Capitulo01`.
-2. Abre **Terminal** > **Nueva terminal** y confirma que es PowerShell.
-3. La ruta debe terminar en `Capitulo01`. Si no, ejecuta:
+Usa esta lista para confirmar que el equipo quedó bien preparado. Sigue los puntos en orden y marca cada casilla cuando hayas hecho lo que indica y veas el resultado esperado. Si un resultado no coincide, vuelve al paso señalado entre paréntesis. Las casillas se marcan con un clic en la página del taller; las marcas se guardan solo en tu navegador y siguen ahí si vuelves a abrir la página.
 
-```powershell
-Set-Location C:\TallerRAG\Capitulo01
-```
+### Python y librerías
 
-4. Ejecuta:
+Cierra PowerShell, ábrelo de nuevo y ejecuta cada comando por separado.
 
-```powershell
-python .\revisar_entorno.py
-```
+- [ ] Ejecuta `python --version`. Debe mostrar exactamente `Python 3.11.9` (paso 2).
+- [ ] Ejecuta `python -m pip --version`. Debe mostrar `pip 24.0` (paso 3).
+- [ ] Ejecuta `[Environment]::GetEnvironmentVariable("PYTHONUTF8", "User")`. Debe mostrar `1`, para que la terminal muestre bien las tildes (paso 2).
+- [ ] Ejecuta este comando. Debe mostrar `langchain 1.7.0`, `langchain-openai 1.8.10`, `langchain-qdrant 1.2.0`, `langchain-text-splitters 1.2.0`, `qdrant-client 1.15.1`, `openai 3.72.0` y `python-dotenv 1.2.4` (paso 3):
 
-Resultado esperado:
+  ```powershell
+  python -c "from importlib.metadata import version as v; [print(p, v(p)) for p in ['langchain','langchain-openai','langchain-qdrant','langchain-text-splitters','qdrant-client','openai','python-dotenv']]"
+  ```
 
-```text
-Clave encontrada. No se muestra completa por seguridad.
-Búsqueda por significado lista. Cada embedding tiene 1536 números.
-Modelo de embeddings: text-embedding-3-small
-Modelo de respuestas listo. Dijo: LISTO
-Modelo de chat: gpt-4o
-Base de búsqueda lista en localhost:6333.
-Todo listo. Puedes continuar.
-```
+### Qdrant
 
-El texto de "Dijo" puede traer un punto o variar un poco. Lo importante es que haya una respuesta corta, que el embedding tenga **1536** números y que Qdrant responda.
+- [ ] La ventana de PowerShell donde corre `qdrant.exe` (o el contenedor de Docker) sigue abierta. En el navegador del servidor, `http://localhost:6333/dashboard` muestra la pantalla de Qdrant (paso 4.2).
+- [ ] En otra ventana de PowerShell, ejecuta `(Invoke-RestMethod http://localhost:6333).version`. Debe mostrar `1.16.2` (paso 4.2).
 
-Si esta prueba falla, corrígela antes de que entren los participantes. Ellos ejecutan el mismo programa al empezar.
+### Carpeta del taller y clave
+
+- [ ] Ejecuta otra vez el comando del paso 5.3. Debe mostrar catorce líneas `OK` y ninguna `FALTA` (paso 5).
+- [ ] Ejecuta `Test-Path C:\TallerRAG\Capitulo01\.env`. Debe mostrar `True`. Al abrir el archivo en Visual Studio Code, `OPENAI_API_KEY` tiene la clave real, no `sk-coloca-aqui-la-clave-real` (paso 6).
+
+### Visual Studio Code
+
+- [ ] En PowerShell, ejecuta `code --list-extensions`. La lista debe incluir `ms-python.python` (paso 1).
+- [ ] Abre Visual Studio Code, selecciona **Archivo > Abrir carpeta** y elige `C:\TallerRAG\Capitulo01`. Abre **Terminal > Nueva terminal**. La terminal debe ser PowerShell y la ruta debe terminar en `Capitulo01` (paso 1). Si la ruta no termina así, ejecuta `Set-Location C:\TallerRAG\Capitulo01`.
+- [ ] En esa terminal, ejecuta `python .\revisar_entorno.py`. Debe terminar con `Todo listo. Puedes continuar.` (pasos 3, 4 y 6). La salida completa es esta:
+
+  ```text
+  Clave encontrada. No se muestra completa por seguridad.
+  Búsqueda por significado lista. Cada embedding tiene 1536 números.
+  Modelo de embeddings: text-embedding-3-small
+  Modelo de respuestas listo. Dijo: LISTO
+  Modelo de chat: gpt-4o
+  Base de búsqueda lista en localhost:6333.
+  Todo listo. Puedes continuar.
+  ```
+
+  El texto de "Dijo" puede traer un punto o variar un poco. Lo importante es que haya una respuesta corta, que el embedding tenga **1536** números y que Qdrant responda. Si esta prueba falla, corrígela antes de que entren los participantes: ellos ejecutan el mismo programa al empezar.
+
+Cuando todas las casillas estén marcadas, el equipo está listo para el taller. Deja Qdrant encendido.
 
 ## 8. Durante la sesión
 
